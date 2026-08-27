@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>कक्षा १० नेपाली - १०० प्रश्न ग्रिड क्विज</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #0d9488;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --correct: #16a34a;
+      --wrong: #dc2626;
+      --passed: #d97706;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 15px;
+      user-select: none;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 15px 0;
+    }
+    .team-card {
+      background: var(--card-bg);
+      border: 3px solid #cbd5e1;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .team-card.active {
+      border-color: #f59e0b;
+      background: #eff6ff;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+    }
+    .team-name { font-weight: bold; font-size: 1.1rem; }
+    .score { font-size: 1.5rem; font-weight: bold; color: var(--primary); margin-top: 4px; }
+    
+    /* Grid Box Styles */
+    .grid-container {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      margin-bottom: 15px;
+    }
+    .grid-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+    }
+    .num-btn {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      padding: 10px 0;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: 0.2s;
+    }
+    .num-btn:hover { background: #cbd5e1; }
+    .num-btn.played {
+      background: #94a3b8;
+      color: white;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Modal / Quiz Box */
+    .quiz-card {
+      display: none;
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      margin-top: 15px;
+      border: 2px solid var(--primary);
+    }
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+    .timer {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--wrong);
+      background: #fee2e2;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .question {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .option-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 2px solid #cbd5e1;
+      padding: 14px;
+      font-size: 1.1rem;
+      text-align: left;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .option-btn:hover { background: #e2e8f0; }
+    .option-btn.correct { background: var(--correct); color: white; border-color: var(--correct); }
+    .option-btn.wrong { background: var(--wrong); color: white; border-color: var(--wrong); }
+    
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      align-items: center;
+    }
+    button.btn-main {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      background: #f59e0b;
+      color: white;
+    }
+    button.btn-pass {
+      background: var(--passed);
+      color: white;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .status-msg {
+      font-weight: bold;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>कक्षा १० नेपाली - १०० प्रश्न ग्रिड क्विज</h1>
+    <button onclick="toggleFullScreen()" class="btn-main">Full Screen</button>
+  </header>
+
+  <!-- Team Selection -->
+  <div class="teams-grid">
+    <div class="team-card active" id="team-0" onclick="selectTeam(0)">
+      <div class="team-name">चाङ्गु</div>
+      <div class="score" id="score-0">०</div>
+    </div>
+    <div class="team-card" id="team-1" onclick="selectTeam(1)">
+      <div class="team-name">चालिङ</div>
+      <div class="score" id="score-1">०</div>
+    </div>
+    <div class="team-card" id="team-2" onclick="selectTeam(2)">
+      <div class="team-name">सूर्यविनायक</div>
+      <div class="score" id="score-2">०</div>
+    </div>
+    <div class="team-card" id="team-3" onclick="selectTeam(3)">
+      <div class="team-name">भक्तपुर</div>
+      <div class="score" id="score-3">०</div>
+    </div>
+  </div>
+
+  <!-- 1 to 100 Grid -->
+  <div class="grid-container" id="grid-box">
+    <div class="grid-title">विद्यार्थीले कुनै एक अङ्क छान्नुहोस् (१-१००):</div>
+    <div class="numbers-grid" id="numbers-grid"></div>
+  </div>
+
+  <!-- Active Question Card -->
+  <div class="quiz-card" id="quiz-card">
+    <div class="quiz-header">
+      <span id="q-count" style="font-weight: bold;">प्रश्न</span>
+      <span class="status-msg" id="current-team-display">हालको टोली: चाङ्गु</span>
+      <span class="timer" id="timer-display">३० सेकेन्ड</span>
+    </div>
+    
+    <div class="question" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+
+    <div class="footer-nav">
+      <button onclick="passQuestion()" class="btn-pass">प्रश्न पास गर्नुहोस् (Pass)</button>
+      <button onclick="closeQuestion()" style="background:#64748b; color:white; padding:10px 18px; border:none; border-radius:8px; cursor:pointer;">मुख्य ग्रिडमा फर्कनुहोस्</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    // पाठ १: उज्यालो यात्रा
+    { q: "१. (पाठ १) 'उज्यालो यात्रा' कुन साहित्य विधाअन्तर्गत पर्छ?", options: ["कविता", "कथा", "निबन्ध", "जीवनी"], ans: 0 },
+    { q: "२. (पाठ १) 'उज्यालो यात्रा' कविताका रचयिता को हुन्?", options: ["रामप्रसाद ज्ञवाली", "माधवप्रसाद घिमिरे", "भानुभक्त", "देवकोटा"], ans: 0 },
+    { q: "३. (पाठ १) 'मनिषा' शब्दको सही अर्थ के हो?", options: ["बुद्धि वा प्रज्ञा", "धनसम्पत्ति", "सुन्दरता", "दयाशीलता"], ans: 0 },
+    { q: "४. (पाठ १) 'अधम' शब्दको सही अर्थ छान्नुहोस्:", options: ["नीच वा निकृष्ट", "महान्", "उच्च", "सज्जन"], ans: 0 },
+    { q: "५. (पाठ १) 'अनुरागी' शब्दको सही अर्थ के हो?", options: ["प्रेमी वा आकर्षित", "द्वेषी", "शत्रु", "उदासीन"], ans: 0 },
+    { q: "६. (पाठ १) 'चेतना' शब्दको पर्यायवाची अर्थ के हो?", options: ["ज्ञान वा होस", "अन्धकार", "निद्रा", "अज्ञान"], ans: 0 },
+
+    // पाठ २: घरझगडा
+    { q: "७. (पाठ २) 'घरझगडा' कथाका लेखक को हुन्?", options: ["शक्तिवल्लभ अर्याल", "भीमनिधि तिवारी", "इन्द्रबहादुर राई", "रमेश विकल"], ans: 0 },
+    { q: "८. (पाठ २) 'अमर्ष' शब्दको सही अर्थ के हो?", options: ["रिस वा असहनशीलता", "माया", "खुसी", "दया"], ans: 0 },
+    { q: "९. (पाठ २) 'सङ्घर्ष' शब्दको अर्थ के हुन्छ?", options: ["द्वन्द्व वा लडाइँ", "मित्रता", "सम्झौता", "शान्ति"], ans: 0 },
+    { q: "१०. (पाठ २) 'दुराग्रह' शब्दको सही अर्थ के हो?", options: ["खराब हठ वा गलत जिद्दी", "असल विचार", "सहानुभूति", "आदर"], ans: 0 },
+
+    // पाठ ३: चिकित्सा विज्ञान र आयुर्वेद चिकित्सा
+    { q: "११. (पाठ ३) 'त्रिदोष' अन्तर्गत कुन-कुन पर्दछन्?", options: ["वात, पित्त र कफ", "जल, थल र वायु", "आँखा, कान र नाक", "सत्, रज र तम"], ans: 0 },
+    { q: "१२. (पाठ ३) 'जडीबुटी' शब्दको अर्थ के हो?", options: ["औषधीय वनस्पति", "जङ्गली झार", "काठपाथ", "फूलहरू"], ans: 0 },
+    { q: "१३. (पाठ ३) 'आरोग्य' शब्दको सही अर्थ के हो?", options: ["निरोगी हुनु वा स्वास्थ्य", "रोगी हुनु", "औषधि", "उपचार"], ans: 0 },
+    { q: "१४. (पाठ ३) 'निदान' शब्दले के बुझाउँछ?", options: ["रोगको पहिचान वा कारण पत्ता लगाउनु", "औषधि खानु", "अस्पताल भर्ना हुनु", "मृत्यु"], ans: 0 },
+
+    // पाठ ४: यस्तो कहिल्यै नहोस्
+    { q: "१५. (पाठ ४) 'यस्तो कहिल्यै नहोस्' कुन विधाअन्तर्गत पर्दछ?", options: ["मनोवाद", "कथा", "कविता", "जीवनी"], ans: 0 },
+    { q: "१६. (पाठ ४) 'पश्चात्ताप' शब्दको अर्थ के हो?", options: ["अनुताप वा मनमा हुने ग्लानि", "खुसियाली", "अहङ्कार", "उत्साह"], ans: 0 },
+    { q: "१७. (पाठ ४) 'विचलित' हुनुको अर्थ के हो?", options: ["बाटो वा लक्ष्यबाट डग्नु/अस्थिर हुनु", "स्थिर रहनु", "शान्त हुनु", "प्रसन्न हुनु"], ans: 0 },
+
+    // पाठ ५: लक्ष्मीप्रसाद देवकोटा
+    { q: "१८. (पाठ ५) देवकोटालाई नेपाली साहित्यमा के भनिन्छ?", options: ["महाकवि", "युगकवि", "आदिकवि", "सङ्गीतशिरोमणि"], ans: 0 },
+    { q: "१९. (पाठ ५) 'मुनामदन' खण्डकाव्यका रचयिता को हुन्?", options: ["लक्ष्मीप्रसाद देवकोटा", "माधवप्रसाद घिमिरे", "भानुभक्त", "मोतीराम भट्ट"], ans: 0 },
+    { q: "२०. (पाठ ५) 'विभूति' शब्दको अर्थ के हो?", options: ["महान् व्यक्तित्व वा ऐश्वर्य", "साधारण मानिस", "शत्रु", "गरीब"], ans: 0 },
+    { q: "२१. (पाठ ५) 'विलक्षण' शब्दको सही अर्थ छान्नुहोस्:", options: ["असाधारण वा अद्भूत प्रतिभा भएको", "सामान्य", "कमजोर", "मुर्ख"], ans: 0 },
+
+    // पाठ ६: अधिकार ठुलो कि कर्तव्य ठुलो ?
+    { q: "२२. (पाठ ६) यो पाठ कुन विधामा आधारित छ?", options: ["वादविवाद", "एकाङ्की", "निबन्ध", "कथा"], ans: 0 },
+    { q: "२३. (पाठ ६) 'तर्क' शब्दको सही अर्थ के हो?", options: ["युक्ति वा प्रमाणसहितको भनाइ", "झगडा", "उत्तर", "प्रश्न"], ans: 0 },
+    { q: "२४. (पाठ ६) 'खण्डन' गर्नुको अर्थ के हो?", options: ["अर्काको भनाइको विरोध वा अस्वीकार गर्नु", "समर्थन गर्नु", "स्वीकार्नु", "प्रशंसा गर्नु"], ans: 0 },
+
+    // पाठ ७: शत्रु
+    { q: "२५. (पाठ ७) 'शत्रु' कथाका लेखक को हुन्?", options: ["विश्वेश्वरप्रसाद कोइराला", "इन्द्रबहादुर राई", "भीमनिधि तिवारी", "रमेश विकल"], ans: 0 },
+    { q: "२६. (पाठ ७) 'वैरी' शब्दको पर्यायवाची शब्द कुन हो?", options: ["शत्रु / दुश्मन", "मित्र", "आफन्त", "छिमेकी"], ans: 0 },
+    { q: "२७. (पाठ ७) 'सद्भाव' शब्दको अर्थ के हुन्छ?", options: ["असल भावना वा भलो चाहना", "दुराशय", "रिस", "घृणा"], ans: 0 },
+
+    // पाठ ८: नेपाली हाम्रो श्रम र सिप
+    { q: "२८. (पाठ ८) 'स्वाभिमान' शब्दको सही अर्थ के हो?", options: ["आफ्नो सम्मान वा आत्मसम्मान", "घमण्ड", "अपमान", "आलस्य"], ans: 0 },
+    { q: "२९. (पाठ ८) 'उद्यम' शब्दको सही अर्थ के हो?", options: ["मेहनत वा परिश्रम", "आलस्य", "अविश्वास", "विश्राम"], ans: 0 },
+    { q: "३०. (पाठ ८) 'सिप' शब्दको अर्थ के हुन्छ?", options: ["कार्यकुशलता वा हनर", "भाग्य", "पैसा", "अज्ञान"], ans: 0 },
+
+    // पाठ ९: मेरो देशको शिक्षा
+    { q: "३१. (पाठ ९) 'व्यावहारिक शिक्षा' भन्नाले के बुझिन्छ?", options: ["जीवनमा उपयोगी हुने ज्ञान र सिप", "केवल घोक्ने शिक्षा", "किताबी ज्ञान मात्र", "अशिक्षा"], ans: 0 },
+    { q: "३२. (पाठ ९) 'साक्षरता' शब्दको सही अर्थ के हो?", options: ["लेखपढ गर्न सक्ने क्षमता", "उच्च डिग्री", "अज्ञानता", "शिक्षक हुनु"], ans: 0 },
+    { q: "३३. (पाठ ९) 'पूर्वाधार' शब्दको अर्थ के हो?", options: ["विकासका लागि आवश्यक आधारभूत कुरा", "अन्तिम नतिजा", "बाधा", "पुरानो सोच"], ans: 0 },
+
+    // पाठ १०: व्यावसायिक चिठी
+    { q: "३४. (पाठ १०) व्यावसायिक चिठी कसलाई लेखिन्छ?", options: ["व्यापारिक संस्था वा फर्मलाई", "साथीलाई", "आमाबुबालाई", "भाइलाई"], ans: 0 },
+    { q: "३५. (पाठ १०) 'भौचर' शब्दले के जनाउँछ?", options: ["कारोबार वा रकम बुझाएको प्रमाण पत्र", "रसिद", "पत्र", "विज्ञापन"], ans: 0 },
+
+    // पाठ ११: कर्तव्य
+    { q: "३६. (पाठ ११) 'कर्तव्य' कथाका रचनाकार को हुन्?", options: ["गुरुप्रसाद मैनाली", "बालकृष्ण सम", "भैरव अर्याल", "देवकोटा"], ans: 0 },
+    { q: "३७. (पाठ ११) 'निष्ठा' शब्दको सही अर्थ के हो?", options: ["ईमानदारी वा प्रतिबद्धता", "धोका", "आलस्य", "भ्रम"], ans: 0 },
+
+    // पाठ १२: पाब्लो पिकासो
+    { q: "३८. (पाठ १२) पाब्लो पिकासो कुन क्षेत्रका महान् व्यक्तित्व हुन्?", options: ["चित्रकला", "सङ्गीत", "साहित्य", "विज्ञान"], ans: 0 },
+    { q: "३९. (पाठ १२) पिकासो कुन कला शैलीका प्रवर्धक मानिन्छन्?", options: ["घनवाद (Cubism)", "यथार्थवाद", "छायावाद", "स्वच्छन्दतावाद"], ans: 0 },
+
+    // पाठ १३: पख्नुहोस्
+    { q: "४०. (पाठ १३) 'धैर्य' शब्दको सही अर्थ के हो?", options: ["सहनशीलता वा धैर्यता", "आत्तिएपन", "रिस", "चञ्चलता"], ans: 0 },
+    { q: "४१. (पाठ १३) 'संयम' शब्दको अर्थ के हुन्छ?", options: ["आत्मनियन्त्रण", "घमण्ड", "क्रोध", "लापरवाही"], ans: 0 },
+
+    // पाठ १४: घरको माया
+    { q: "४२. (पाठ १४) 'घरको माया' कुन विधाअन्तर्गत पर्दछ?", options: ["एकाङ्की (नाटक)", "कथा", "निबन्ध", "जीवनी"], ans: 0 },
+    { q: "४३. (पाठ १४) 'ममता' शब्दको अर्थ के हुन्छ?", options: ["आमाको जस्तो स्नेह वा माया", "घृणा", "द्वेष", "क्रोध"], ans: 0 },
+
+    // पाठ १५: गाउँमाथि एउटा कविता
+    { q: "४४. (पाठ १५) 'गाउँमाथि एउटा कविता' का कवि को हुन्?", options: ["दिनेश अधिकारी", "माधवप्रसाद घिमिरे", "भूपि शेरचन", "कुसुम ज्ञवाली"], ans: 0 },
+    { q: "४५. (पाठ १५) 'विम्ब' शब्दको साहित्यमा अर्थ के हुन्छ?", options: ["प्रतीकात्मक छाया वा दृश्य चित्र", "ध्वनि", "वर्ण", "व्याकरण"], ans: 0 },
+
+    // पाठ १६: आयाम
+    { q: "४६. (पाठ १६) 'आयाम' शब्दको सामान्य अर्थ के हुन्छ?", options: ["क्षेत्र, फैलावट वा पाटो", "उचाइ मात्र", "रेखा", "दिशा"], ans: 0 },
+    { q: "४७. (पाठ १६) 'दृष्टिकोण' शब्दको अर्थ के हो?", options: ["हेर्ने वा बुझ्ने विचार/दृष्टि", "आँखाको रोशनी", "अन्धकार", "चश्मा"], ans: 0 },
+
+    // पाठ १७: सन्दुक रुइत
+    { q: "४८. (पाठ १७) डा. सन्दुक रुइत कुन अङ्गको उपचारका लागि विश्वविख्यात छन्?", options: ["आँखा", "मुटु", "मिर्गौला", "कान"], ans: 0 },
+    { q: "४९. (पाठ १७) उहाँले स्थापना गर्नुभएको प्रसिद्ध अस्पताल कुन हो?", options: ["तिलगङ्गा आँखा अस्पताल", "वीर अस्पताल", "पाटन अस्पताल", "शिक्षण अस्पताल"], ans: 0 },
+
+    // व्याकरण (५० देखि १००)
+    { q: "५०. 'कवि' शब्दको स्त्रीलिङ्गी रूप के हुन्छ?", options: ["कवयित्री", "कविनी", "महिला कवि", "कविका"], ans: 0 },
+    { q: "५१. 'विद्वान्' शब्दको स्त्रीलिङ्गी रूप के हो?", options: ["विदुषी", "विद्वानी", "ज्ञानी", "विद्वान महिला"], ans: 0 },
+    { q: "५२. 'सम्राट' को स्त्रीलिङ्गी रूप कुन हो?", options: ["साम्राज्ञी", "सम्राटी", "रानी", "राजकुमारी"], ans: 0 },
+    { q: "५३. 'हामी' कुन पुरुषको सर्वनाम हो?", options: ["प्रथम पुरुष (बहुवचन)", "द्वितीय पुरुष", "तृतीय पुरुष", "निजवाचक"], ans: 0 },
+    { q: "५४. 'तपाईँ' कुन आदर श्रेणीको शब्द हो?", options: ["उच्च आदर", "मध्यम आदर", "अनादर", "सामान्य आदर"], ans: 0 },
+    { q: "५५. 'राम राम!' कुन पदवर्ग हो?", options: ["विस्मयादिबोधक", "संयोजक", "नामयोगी", "निपात"], ans: 0 },
+    { q: "५६. 'अनि' कुन पदवर्ग हो?", options: ["संयोजक", "निपात", "नामयोगी", "विशेषण"], ans: 0 },
+    { q: "५७. 'रातो' र 'मीठो' व्याकरणका दृष्टिले के हुन्?", options: ["विशेषण", "संज्ञा", "सर्वनाम", "क्रियापद"], ans: 0 },
+    { q: "५८. 'सुन्दरता' कुन संज्ञा हो?", options: ["भाववाचक संज्ञा", "द्रव्यवाचक", "समूहवाचक", "व्यक्तिवाचक"], ans: 0 },
+    { q: "५९. 'सेना' कुन प्रकारको संज्ञा हो?", options: ["समूहवाचक संज्ञा", "व्यक्तिवाचक", "जातिवाचक", "भाववाचक"], ans: 0 },
+    { q: "६०. 'सत्य' को विपरीतार्थी के हुन्छ?", options: ["असत्य / मिथ्या", "साँचो", "धर्म", "ज्ञान"], ans: 0 },
+    { q: "६१. 'अमृत' को विपरीतार्थी शब्द कुन हो?", options: ["विष", "सुधा", "जल", "दूध"], ans: 0 },
+    { q: "६२. 'आकाश' को पर्यायवाची शब्द कुन हो?", options: ["गगन / व्योम", "अवनि", "पाताल", "सागर"], ans: 0 },
+    { q: "६३. 'पृथ्वी' को पर्यायवाची शब्द कुन हो?", options: ["धर्ती / वसुन्धरा", "गगन", "नभ", "अन्तरिक्ष"], ans: 0 },
+    { q: "६४. 'हात' को तत्सम रूप के हुन्छ?", options: ["हस्त", "हाती", "बाहु", "कर"], ans: 0 },
+    { q: "६५. 'कम्प्युटर' कुन प्रकारको शब्द हो?", options: ["आगन्तुक शब्द", "तत्सम", "तद्भव", "देशज"], ans: 0 },
+    { q: "६६. 'सु' उपसर्ग लागेर बनेको शब्द कुन हो?", options: ["सुपुत्र", "कुपुत्र", "अपुत्र", "निपुत्र"], ans: 0 },
+    { q: "६७. 'रामले पुस्तक पढ्यो।' कुन काल हो?", options: ["सामान्य भूतकाल", "वर्तमानकाल", "भविष्यत्काल", "अपूर्ण भूत"], ans: 0 },
+    { q: "६८. 'सिता विद्यालय जाँदै छ।' कुन पक्ष हो?", options: ["अपूर्ण वर्तमान", "सामान्य वर्तमान", "पूर्ण वर्तमान", "अपूर्ण भूत"], ans: 0 },
+    { q: "६९. 'ऊ भात खान्छ।' को अकरण के हुन्छ?", options: ["ऊ भात खाँदैन।", "ऊ भात खायो।", "ऊ भात खाओस्।", "ऊ भात खान्छ?"], ans: 0 },
+    { q: "७०. 'सज्जन' को विपरीतार्थी शब्द के हो?", options: ["दुर्जन", "सन्त", "ज्ञानी", "भलो"], ans: 0 },
+    
+    // थप व्याकरण तथा बोध अभ्यास (७१ देखि १००)
+    { q: "७१. 'भाइ' को स्त्रीलिङ्गी रूप के हुन्छ?", options: ["बहिनी", "भाइकी", "महिला भाइ", "भाइनी"], ans: 0 },
+    { q: "७२. 'पण्डित' को स्त्रीलिङ्गी रूप के हुन्छ?", options: ["पण्डितानी", "पण्डिता", "महिला पण्डित", "पण्डिती"], ans: 0 },
+    { q: "७३. 'हामीहरू' कुन वचन हो?", options: ["बहुवचन", "एकवचन", "द्विवचन", "कुनै होइन"], ans: 0 },
+    { q: "७४. 'उनीहरू' कुन पुरुषको सर्वनाम हो?", options: ["तृतीय पुरुष", "प्रथम पुरुष", "द्वितीय पुरुष", "निजवाचक"], ans: 0 },
+    { q: "७५. 'तँ' कुन आदरको शब्द हो?", options: ["अनादर", "सामान्य आदर", "उच्च आदर", "अति उच्च"], ans: 0 },
+    { q: "७६. 'स्याबास!' कुन पदवर्ग हो?", options: ["विस्मयादिबोधक", "संयोजक", "निपात", "विशेषण"], ans: 0 },
+    { q: "७७. 'नेपाल' कुन संज्ञा हो?", options: ["व्यक्तिवाचक संज्ञा", "जातिवाचक", "समूहवाचक", "द्रव्यवाचक"], ans: 0 },
+    { q: "७८. 'मानवता' कुन संज्ञा हो?", options: ["भाववाचक संज्ञा", "व्यक्तिवाचक", "जातिवाचक", "द्रव्यवाचक"], ans: 0 },
+    { q: "७९. 'तेल' कुन संज्ञा हो?", options: ["द्रव्यवाचक संज्ञा", "समूहवाचक", "व्यक्तिवाचक", "भाववाचक"], ans: 0 },
+    { q: "८०. 'दिन' को विपरीतार्थी शब्द कुन हो?", options: ["रात", "उज्यालो", "बिहान", "साँझ"], ans: 0 },
+    { q: "८१. 'उज्यालो' को विपरीतार्थी शब्द कुन हो?", options: ["अँध्यारो", "रात", "छायाँ", "धूप"], ans: 0 },
+    { q: "८२. 'सूर्य' को पर्यायवाची शब्द कुन हो?", options: ["दिनकर / रवि", "चन्द्रमा", "तारा", "बादल"], ans: 0 },
+    { q: "८३. 'चन्द्रमा' को पर्यायवाची शब्द कुन हो?", options: ["शशि / इन्दु", "सूर्य", "अग्नि", "वायु"], ans: 0 },
+    { q: "८४. 'आँखा' को तत्सम शब्द कुन हो?", options: ["अक्षि", "नेत्र", "लोचन", "हेराइ"], ans: 0 },
+    { q: "८५. 'कान' को तत्सम शब्द कुन हो?", options: ["कर्ण", "सुन्ने", "कानै", "श्रोत्र"], ans: 0 },
+    { q: "८६. 'स्कुल' कस्तो शब्द हो?", options: ["आगन्तुक", "तत्सम", "तद्भव", "देशज"], ans: 0 },
+    { q: "८७. 'ढिकी' कस्तो शब्द हो?", options: ["देशज", "आगन्तुक", "तत्सम", "तद्भव"], ans: 0 },
+    { q: "८८. 'कु' उपसर्ग लागेको शब्द कुन हो?", options: ["कुपुत्र", "सुपुत्र", "अपुत्र", "मित्र"], ans: 0 },
+    { q: "८९. 'मानवता' मा कुन प्रत्यय छ?", options: ["-ता", "-वता", "-आ", "-ताइ"], ans: 0 },
+    { q: "९०. 'लेखक' मा कुन प्रत्यय लागेको छ?", options: ["-अक", "-क", "-खक", "-कक"], ans: 0 },
+    { q: "९१. 'ऊ घर गयो।' कुन काल हो?", options: ["सामान्य भूत", "अपूर्ण भूत", "पूर्ण भूत", "वर्तमान"], ans: 0 },
+    { q: "९२. 'म काम गर्दै छु।' कुन पक्ष हो?", options: ["अपूर्ण वर्तमान", "सामान्य वर्तमान", "पूर्ण वर्तमान", "अज्ञात भूत"], ans: 0 },
+    { q: "९३. 'हामी पास हुनेछौँ।' कुन काल हो?", options: ["सामान्य भविष्यत्", "अपूर्ण भविष्यत्", "भूतकाल", "वर्तमानकाल"], ans: 0 },
+    { q: "९४. 'रामले भात खायो।' को कर्मवाच्य के हुन्छ?", options: ["रामद्वारा भात खाइयो।", "राम भात खान्छ।", "भात खाइन्छ।", "राम भात खाओस्।"], ans: 0 },
+    { q: "९५. 'उसले काम गर्यो।' को अकरण के हुन्छ?", options: ["उसले काम गरेन।", "ऊ काम गर्छ।", "उसले काम गर्यो?", "काम गर।"], ans: 0 },
+    { q: "९६. 'धर्म' को विपरीतार्थी शब्द के हो?", options: ["अधर्म", "पाप", "सत्य", "पुण्य"], ans: 0 },
+    { q: "९७. 'ज्ञान' को विपरीतार्थी शब्द के हुन्छ?", options: ["अज्ञान", "बुद्धि", "विद्या", "चेतना"], ans: 0 },
+    { q: "९८. 'आदर' को विपरीतार्थी शब्द के हो?", options: ["अनादर", "सम्मान", "पूजा", "भक्ति"], ans: 0 },
+    { q: "९९. शुद्ध शब्द छान्नुहोस्:", options: ["जिम्मेवारी", "जिमेवारी", "जिम्मेबारी", "जीम्मेवारी"], ans: 0 },
+    { q: "१००. शुद्ध शब्द छान्नुहोस्:", options: ["व्याकरण", "ब्याकरण", "व्याकरन", "ब्याकरन"], ans: 0 }
+  ];
+
+  const teamNames = ["चाङ्गु", "चालिङ", "सूर्यविनायक", "भक्तपुर"];
+  let currentTeam = 0;
+  let currentQ = -1;
+  let scores = [0, 0, 0, 0];
+  let timer;
+  let timeLeft = 30;
+  let playedQuestions = new Set();
+
+  // Create Grid
+  function createGrid() {
+    const gridEl = document.getElementById("numbers-grid");
+    gridEl.innerHTML = "";
+    for (let i = 0; i < 100; i++) {
+      const btn = document.createElement("button");
+      btn.className = "num-btn";
+      btn.id = `num-btn-${i}`;
+      btn.innerText = i + 1;
+      btn.onclick = () => openQuestion(i);
+      gridEl.appendChild(btn);
+    }
+  }
+
+  function selectTeam(index) {
+    document.querySelectorAll(".team-card").forEach((el, i) => {
+      el.classList.toggle("active", i === index);
+    });
+    currentTeam = index;
+    document.getElementById("current-team-display").innerText = `हालको टोली: ${teamNames[currentTeam]}`;
+  }
+
+  function openQuestion(index) {
+    if (playedQuestions.has(index)) return;
+    
+    currentQ = index;
+    document.getElementById("grid-box").style.display = "none";
+    document.getElementById("quiz-card").style.display = "block";
+    
+    loadQuestionData();
+  }
+
+  function loadQuestionData() {
+    clearInterval(timer);
+    timeLeft = 30;
+    updateTimerDisplay();
+    
+    const qData = questions[currentQ];
+    document.getElementById("q-count").innerText = `प्रश्न नं. ${currentQ + 1}`;
+    document.getElementById("question-text").innerText = qData.q;
+    document.getElementById("current-team-display").innerText = `हालको टोली: ${teamNames[currentTeam]}`;
+    
+    const optContainer = document.getElementById("options-container");
+    optContainer.innerHTML = "";
+
+    qData.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerText = opt;
+      btn.onclick = () => checkAnswer(idx, btn);
+      optContainer.appendChild(btn);
+    });
+
+    startTimer();
+  }
+
+  function startTimer() {
+    timer = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    document.getElementById("timer-display").innerText = `${timeLeft} सेकेन्ड`;
+  }
+
+  function checkAnswer(selectedIdx, btnElement) {
+    clearInterval(timer);
+    const correctIdx = questions[currentQ].ans;
+    const allBtns = document.querySelectorAll(".option-btn");
+    
+    allBtns.forEach(b => b.disabled = true);
+
+    if (selectedIdx === correctIdx) {
+      btnElement.classList.add("correct");
+      scores[currentTeam] += 10;
+      updateScores();
+    } else {
+      btnElement.classList.add("wrong");
+      allBtns[correctIdx].classList.add("correct");
+    }
+
+    markAsPlayed(currentQ);
+  }
+
+  function passQuestion() {
+    // Move to next team sequentially on pass
+    currentTeam = (currentTeam + 1) % 4;
+    selectTeam(currentTeam);
+    
+    // Reset timer for passed team
+    clearInterval(timer);
+    timeLeft = 15; // Give 15 seconds for pass round
+    updateTimerDisplay();
+    startTimer();
+  }
+
+  function markAsPlayed(index) {
+    playedQuestions.add(index);
+    const btn = document.getElementById(`num-btn-${index}`);
+    if (btn) {
+      btn.classList.add("played");
+      btn.disabled = true;
+    }
+  }
+
+  function closeQuestion() {
+    clearInterval(timer);
+    if (currentQ !== -1) {
+      markAsPlayed(currentQ);
+    }
+    document.getElementById("quiz-card").style.display = "none";
+    document.getElementById("grid-box").style.display = "block";
+  }
+
+  function updateScores() {
+    scores.forEach((score, i) => {
+      document.getElementById(`score-${i}`).innerText = score;
+    });
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  }
+
+  createGrid();
+</script>
+
+</body>
+</html>
